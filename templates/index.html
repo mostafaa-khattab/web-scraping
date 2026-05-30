@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Premium multi-platform B2B lead generator and business scraper targeting Saudi Arabia, Kuwait, Egypt, and UAE. Extract details from Google Maps, Yellow Pages, Zomato, and Maroof.">
+    <title>LeadSphere - Multi-Platform Gulf & Egypt Business Directory Scraper</title>
+    <!-- Favicon link -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1055/1055646.png">
+    <!-- Link Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="brand-section">
+                <h1>For Hanan</h1>
+                <p>Regional B2B Lead Generation Suite & Business Scraper (KSA, UAE, Egypt, Kuwait)</p>
+            </div>
+            <div class="system-time" style="font-size: 0.85rem; color: var(--text-secondary); text-align: right;">
+                <div>SYSTEM ONLINE</div>
+                <div style="color: var(--accent-cyan); font-weight: 600;">ACTIVE DESKTOP SERVER</div>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Left Side: Scraper Control Box -->
+            <aside class="glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <h2
+                    style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); border-bottom: 1px solid var(--border-glass); padding-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Scraper Configuration
+                </h2>
+
+                <form id="scraper-form">
+                    <!-- Target Source -->
+                    <div class="form-group">
+                        <label for="source-select">Target Platform</label>
+                        <select id="source-select" class="form-control" style="background-color: #0b111e; color: #fff;">
+                            <option value="google_maps">Google Maps (Global)</option>
+                            <option value="yellowpages_eg">Yellow Pages (Egypt)</option>
+                            <option value="yellowpages_gulf">Yellow Pages (Gulf Regional)</option>
+                            <option value="zomato">Zomato (Restaurants)</option>
+                            <option value="maroof">Maroof (Saudi E-Commerce)</option>
+                        </select>
+                    </div>
+
+                    <!-- Country Select (Conditional rendering) -->
+                    <div class="form-group" id="country-group">
+                        <label for="country-select">Target Region</label>
+                        <select id="country-select" class="form-control"
+                            style="background-color: #0b111e; color: #fff;">
+                            <option value="Saudi Arabia">Saudi Arabia 🇸🇦</option>
+                            <option value="UAE">United Arab Emirates 🇦🇪</option>
+                            <option value="Egypt">Egypt 🇪🇬</option>
+                            <option value="Kuwait">Kuwait 🇰🇼</option>
+                        </select>
+                    </div>
+
+                    <!-- Search Keyword -->
+                    <div class="form-group">
+                        <label for="keyword-input">Search Keyword / Category</label>
+                        <input type="text" id="keyword-input" class="form-control"
+                            placeholder="e.g., Dentist, Restaurant, Salla store" required>
+                    </div>
+
+                    <!-- Search Limit -->
+                    <div class="form-group">
+                        <label for="limit-input">Max Leads Count</label>
+                        <select id="limit-input" class="form-control" style="background-color: #0b111e; color: #fff;">
+                            <option value="5">5 Leads (Speed Test)</option>
+                            <option value="10" selected>10 Leads (Recommended)</option>
+                            <option value="25">25 Leads (Standard)</option>
+                            <option value="50">50 Leads (Deep Scan)</option>
+                            <option value="100">100 Leads (Maximum)</option>
+                        </select>
+                    </div>
+
+                    <!-- Headless Mode Trigger -->
+                    <div class="form-group">
+                        <div class="toggle-container">
+                            <div>
+                                <div style="font-size: 0.88rem; font-weight: 600;">Headless Browser</div>
+                                <div style="font-size: 0.72rem; color: var(--text-secondary);">Hide scraper window</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="headless-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Run Actions -->
+                    <button type="submit" id="start-btn" class="btn btn-primary" style="margin-top: 0.5rem;">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        Start Scraping
+                    </button>
+                </form>
+            </aside>
+
+            <!-- Right Side: Live Logs Terminal and Stats -->
+            <main style="display: flex; flex-direction: column; gap: 1.8rem;">
+                <!-- Real-Time Statistics -->
+                <section class="stats-cards">
+                    <div class="stat-item">
+                        <div class="label">Current Status</div>
+                        <div class="val" id="status-val" style="color: var(--text-muted);">READY</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Leads Scraped</div>
+                        <div class="val" id="count-val">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Active Driver</div>
+                        <div class="val" id="driver-val" style="font-size: 1.1rem; padding-top: 5px;">Chrome / Selenium
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Log Terminal Glass Card -->
+                <section class="glass-card console-section">
+                    <div class="console-header">
+                        <h3>
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                            Scraper Console Logs
+                        </h3>
+                        <div class="console-controls">
+                            <div class="circle-btn red"></div>
+                            <div class="circle-btn yellow"></div>
+                            <div class="circle-btn green"></div>
+                        </div>
+                    </div>
+                    <div class="console-terminal" id="terminal-body">
+                        <div class="console-line system">[LeadSphere] Terminal initialized. Waiting to initiate scrape
+                            session...</div>
+                        <div class="console-line system">[LeadSphere] Google Maps, Yellow Pages, Zomato, and Maroof
+                            modules available.</div>
+                        <div class="console-line"><span class="blinking-cursor"></span></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Scraped Results & Data Grid Panel -->
+        <section class="glass-card results-section">
+            <div class="results-header">
+                <h2>Extracted Leads / Data Grid</h2>
+
+                <div class="results-actions" style="display: flex; align-items: center; gap: 12px;">
+                    <!-- Real-Time Client Search Filter -->
+                    <input type="text" id="table-search" class="form-control" placeholder="Search table results..."
+                        style="width: 250px; font-size: 0.82rem; padding: 0.5rem 0.8rem;">
+
+                    <!-- Export Actions -->
+                    <button id="export-excel-btn" class="btn btn-success" disabled>
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path
+                                d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z" />
+                            <path
+                                d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z" />
+                        </svg>
+                        Export Excel
+                    </button>
+                    <button id="export-csv-btn" class="btn btn-primary"
+                        style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-glass); color: #fff;"
+                        disabled>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="table-wrapper">
+                <table class="leads-table" id="leads-table">
+                    <thead>
+                        <tr>
+                            <th>Business Name</th>
+                            <th>Phone / Contact</th>
+                            <th>Address / Location</th>
+                            <th>Official Website</th>
+                            <th>Rating</th>
+                            <th>Status / Reviews</th>
+                            <th>Category</th>
+                            <th>Source</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Render Empty State By Default -->
+                        <tr id="empty-row">
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z">
+                                        </path>
+                                    </svg>
+                                    <p>No leads scraped yet. Fill out the configuration and start the scraper!</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Inject Javascript App controller -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
